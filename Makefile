@@ -16,7 +16,8 @@ include $(DEVKITPRO)/libounce/switch2_rules
 # DATA is a list of directories containing data files
 # INCLUDES is a list of directories containing header files
 #---------------------------------------------------------------------------------
-TARGET		:=	$(notdir $(CURDIR))
+TARGET		:=	switch2-language
+export APP_TITLE := Switch 2 Language
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
@@ -101,6 +102,8 @@ ifeq ($(strip $(ICON)),)
 	else
 		ifneq (,$(findstring icon.jpg,$(icons)))
 			export APP_ICON := $(TOPDIR)/icon.jpg
+		else
+			export APP_ICON := $(LIBNX)/default_icon.jpg
 		endif
 	endif
 else
@@ -149,6 +152,10 @@ ifeq ($(strip $(NO_NACP)),)
 $(OUTPUT).nro	:	$(OUTPUT).elf $(OUTPUT).nacp
 else
 $(OUTPUT).nro	:	$(OUTPUT).elf
+endif
+
+ifeq ($(strip $(NO_ICON)),)
+$(OUTPUT).nro : $(APP_ICON)
 endif
 
 $(OUTPUT).elf	:	$(OFILES)

@@ -1,69 +1,54 @@
-# Switch 2 language NROs
+# Switch 2 Language Selector
 
-Eighteen NROs, one per system language, plus the source they are built from.
-
-Each NRO writes one language through `set:sys` and reads it back:
-
-```
-before     "ja"
-write      0x00000000
-after      "ko"
-result     APPLIED
-```
-
-No controller input, no SD file, no menu. The NRO you launch is the selection.
-`Japanese.nro` reverts to Japanese. Every build writes immediately and exits on
-its own after 20 seconds.
+Choose from **18 system language options** on a Japanese Nintendo Switch 2.
+This version replaces the separate launcher for each language with an
+interactive menu. Launching the app opens the menu without changing any settings.
 
 ## Install
 
-Unzip into `sdmc:/switch/`. hbmenu lists them alphabetically.
+Copy `switch2-language.nro` to `sdmc:/switch/` and open **Switch 2 Language**
+from hbmenu. If you're upgrading, you no longer need the old per-language NROs.
 
+## Change the system language
 
-## How the write works
+The menu highlights the current language when recognized. To switch to
+Simplified Chinese, for example, select **Chinese (Simplified)** (`zh-Hans`)
+and press **A**. To switch back, select **Japanese** (`ja`) and apply it.
 
-- Reads use the `set` service: `setGetLanguageCode`, `setGetAvailableLanguageCodes`.
-- The write is `setsysSetLanguageCode(u64)` on `set:sys`, from an application-class
-  process. That permission was measured, not assumed: a same-value write returned
-  `0` while the language read reported `0x616a` ("ja" packed little-endian).
-- The language code is the tag's bytes packed little-endian: `ja` is `0x616a`,
-  `ko` is `0x6f6b`, `en-US` is `0x000053552d6e65`.
+| Action | Controller | Touchscreen |
+| --- | --- | --- |
+| Select a language | D-pad or either stick | Tap a language |
+| Apply the selection | A | Tap **Apply** |
+| Exit from either screen | + | Tap **Exit** |
 
-The console's own Settings app can show no Language row at all, on some region
-configurations, and the write still applies. Do not judge success by that menu.
+After writing the setting, the app reads it back. If it matches, the screen
+shows **Language saved and verified** and the new language. Selecting the
+current language skips the write. Both messages stay on screen until you
+exit. There is no countdown. If a change fails, the menu shows an error
+so you can retry.
+
+Reboot to check that the setting persists. Controller input was unreliable
+on earlier kaiHEN setups. Both input methods still need hardware testing.
+
+## Language menu
+
+| Left column | Code | Right column | Code |
+| --- | --- | --- | --- |
+| Japanese | `ja` | French | `fr` |
+| Chinese (Simplified) | `zh-Hans` | French (Canada) | `fr-CA` |
+| Chinese (Traditional) | `zh-Hant` | German | `de` |
+| Korean | `ko` | Italian | `it` |
+| English (US) | `en-US` | Dutch | `nl` |
+| English (UK) | `en-GB` | Polish | `pl` |
+| Spanish (Spain) | `es` | Portuguese | `pt` |
+| Spanish (Latin America) | `es-419` | Portuguese (Brazil) | `pt-BR` |
+| Thai | `th` | Russian | `ru` |
 
 ## Build
 
-Requires the Switch 2 devkit from [ouncebrew/ounce-devkit](https://github.com/ouncebrew/ounce-devkit),
-which provides `libounce`. **A plain libnx build is rejected by kaiHEN**: it
-identifies a Switch 2 NRO by an `OUN0` MOD0 extension with platform word `2`, and
-libnx emits only `LNY0`-`LNY2`.
-
-```sh
-docker build -t ounce-devkit /path/to/ounce-devkit
-docker run --rm -v "$PWD:/build/pack" -w /build/pack ounce-devkit sh build-all.sh
-```
-
-`build-all.sh` regenerates `include/lang-tag.h` per tag and builds one NRO per
-language. To build a single language by hand:
-
-```sh
-printf '#define LANG_TAG "ko"\n' > include/lang-tag.h
-make TARGET=Korean BUILD=build-ko
-```
-
-The Makefile includes `$(DEVKITPRO)/libounce/switch2_rules` and links with
-libounce's own `switch.specs`; that is what emits the `OUN0` block.
-
-## Files
-
-| Path | Contents |
-| --- | --- |
-| `*.nro` | one program per language |
-| `source/main.c` | the program |
-| `build-all.sh` | builds all eighteen |
-| `include/lang-tag.h` | generated tag header, defaults to `en-US` |
-| `Makefile` | standard Switch build, libounce rules |
+Run `make` in the project root from a devkitPro shell with devkitA64 and
+libounce installed. The Makefile uses libounce's `switch2_rules` and
+`switch.specs` for the Switch 2 OUN0 platform marker.
 
 ## Credits
 
